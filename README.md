@@ -59,7 +59,32 @@ npm start
 
 Commands: `/report` (today's report), `/whoami`, `/update` (employee re-registers).
 
-## Keeping it online 24/7
+## Deploy on Railway
+
+Railway keeps the bot online 24/7 and redeploys on every git push.
+
+> ⚠️ **Important:** Railway's normal filesystem is wiped on each redeploy. The
+> SQLite database (all registrations & answers) **must** live on a persistent
+> Volume, or you lose your data every deploy.
+
+1. Push this repo to GitHub (see below).
+2. On [railway.app](https://railway.app): **New Project → Deploy from GitHub repo**
+   → pick your repo. It auto-detects Node and runs `npm start`.
+3. **Add a Volume:** in the service, **Settings → Volumes → New Volume**, mount
+   path `/data`.
+4. **Set variables** (service → **Variables**):
+   | Key | Value |
+   |---|---|
+   | `BOT_TOKEN` | your BotFather token |
+   | `ADMIN_IDS` | your Telegram ID (e.g. `5871947715`) |
+   | `ADMIN_SETUP_CODE` | any secret |
+   | `TZ` | `Asia/Tashkent` |
+   | `DB_PATH` | `/data/lunch.db`  ← must be inside the Volume |
+5. Redeploy. Check the **Deploy Logs** for `🤖 Running as @your_bot`.
+
+Every `git push` to `main` now auto-deploys. Env vars are **not** in git.
+
+## Keeping it online 24/7 (self-hosted VPS alternative)
 
 The bot must stay running for the scheduled messages to fire. Options:
 
